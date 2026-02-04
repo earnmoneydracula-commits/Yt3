@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smooth Multi-Stream</title>
+    <style>
+        body { background: #000; color: #fff; margin: 0; padding: 10px; font-family: sans-serif; }
+        .ui { position: sticky; top: 0; background: #111; padding: 10px; border-radius: 8px; z-index: 10; margin-bottom: 10px; }
+        input { width: 100%; padding: 10px; margin: 5px 0; background: #222; border: 1px solid #444; color: #fff; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background: #28a745; color: white; border: none; font-weight: bold; border-radius: 5px; }
+        .video-list { display: flex; flex-direction: column; gap: 8px; }
+        iframe { width: 100%; aspect-ratio: 16/9; border: 1px solid #333; background: #000; }
+    </style>
+</head>
+<body>
+
+    <div class="ui">
+        <input type="text" id="url" placeholder="Paste YouTube/Shorts Link">
+        <input type="number" id="count" value="1" min="1" max="20" placeholder="Number of videos">
+        <button onclick="run()">LAUNCH ALL</button>
+    </div>
+
+    <div id="video-list" class="video-list"></div>
+
+    <script>
+        function run() {
+            const input = document.getElementById('url').value;
+            const count = document.getElementById('count').value;
+            const list = document.getElementById('video-list');
+            
+            // Extracts ID from any YouTube URL (Shorts included)
+            const idMatch = input.match(/(?:shorts\/|v=|youtu\.be\/|embed\/)([^?&/]+)/);
+            
+            if (idMatch && idMatch[1]) {
+                const id = idMatch[1];
+                list.innerHTML = ''; // Clear previous videos
+
+                for (let i = 0; i < count; i++) {
+                    const frame = document.createElement('iframe');
+                    // vq=small forces minimum resolution
+                    frame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&vq=small&rel=0&controls=0`;
+                    frame.allow = "autoplay; encrypted-media";
+                    frame.loading = "lazy"; // Only loads as you scroll
+                    list.appendChild(frame);
+                }
+            } else {
+                alert("Please paste a valid YouTube link.");
+            }
+        }
+    </script>
+</body>
+</html>
